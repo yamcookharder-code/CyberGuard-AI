@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberGuard AI Pro</title>
+    <style>
+        :root {
+            --neon-blue: #00d2ff;
+            --neon-purple: #9d50bb;
+            --dark-bg: #050b18;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: white;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* মেইন কার্ড ডিজাইন */
+        .card {
+            background: rgba(13, 25, 48, 0.7);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(0, 210, 255, 0.2);
+            border-radius: 30px;
+            width: 340px;
+            padding: 40px 25px;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(0, 210, 255, 0.1);
+            position: relative;
+        }
+
+        h2 {
+            font-size: 22px;
+            letter-spacing: 4px;
+            background: linear-gradient(to right, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 30px;
+        }
+
+        /* স্ক্যানিং এনিমেশন বক্স */
+        .scanner-container {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 30px;
+            border: 2px dashed var(--neon-blue);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .scanner-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: var(--neon-blue);
+            box-shadow: 0 0 15px var(--neon-blue);
+            top: 0;
+            display: none;
+            animation: scanMove 2s ease-in-out infinite;
+        }
+
+        @keyframes scanMove {
+            0% { top: 0; }
+            50% { top: 100%; }
+            100% { top: 0; }
+        }
+
+        /* রেজাল্ট বক্স */
+        .results-area {
+            background: rgba(0, 0, 0, 0.4);
+            height: 160px;
+            border-radius: 15px;
+            padding: 10px;
+            margin-bottom: 25px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            scrollbar-width: thin;
+        }
+
+        .file-card {
+            background: rgba(255, 255, 255, 0.03);
+            margin: 5px 0;
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            border-left: 3px solid var(--neon-blue);
+            animation: fadeIn 0.5s ease-in-out forwards;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* গ্লোয়িং বাটন */
+        .btn-glow {
+            background: transparent;
+            border: 2px solid var(--neon-blue);
+            color: var(--neon-blue);
+            padding: 12px 35px;
+            border-radius: 50px;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.4s;
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.2);
+        }
+
+        .btn-glow:hover {
+            background: var(--neon-blue);
+            color: #000;
+            box-shadow: 0 0 30px var(--neon-blue);
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>CYBERGUARD AI</h2>
+    
+    <div class="scanner-container">
+        <div class="scanner-line" id="laser"></div>
+        <img src="https://cdn-icons-png.flaticon.com/512/1022/1022314.png" width="50" style="opacity: 0.8;">
+    </div>
+
+    <div class="results-area" id="results">
+        <p style="text-align: center; color: #475569; margin-top: 60px;">System: Ready to Scan</p>
+    </div>
+
+    <button class="btn-glow" onclick="initiateScan()">Start Deep Scan</button>
+</div>
+
+<script>
+    async function initiateScan() {
+        const resultsDiv = document.getElementById('results');
+        const laser = document.getElementById('laser');
+        
+        // এনিমেশন এবং মেসেজ শুরু
+        laser.style.display = "block";
+        resultsDiv.innerHTML = "<p style='text-align: center; color: #00d2ff;'>Analyzing Neural Patterns...</p>";
+
+        try {
+            // সার্ভার থেকে ডেটা কল করা
+            const response = await fetch('http://127.0.0.1:5000/start_scan');
+            const data = await response.json();
+            
+            resultsDiv.innerHTML = ""; // আগের লেখা মুছে ফেলা
+            laser.style.display = "none";
+
+            data.forEach((item, index) => {
+                // অল্প সময় পর পর ফাইল দেখানোর জন্য setTimeout
+                setTimeout(() => {
+                    resultsDiv.innerHTML += `
+                        <div class="file-card">
+                            <span>📄 ${item.file.substring(0, 20)}...</span>
+                            <span style="color:#22c55e; font-weight:bold;">${item.status}</span>
+                        </div>`;
+                    resultsDiv.scrollTop = resultsDiv.scrollHeight;
+                }, index * 200); 
+            });
+        } catch (err) {
+            laser.style.display = "none";
+            resultsDiv.innerHTML = "<p style='color:#ff4d4d; text-align:center;'>Core Connection Failed!</p>";
+        }
+    }
+</script>
+
+</body>
+</html>
